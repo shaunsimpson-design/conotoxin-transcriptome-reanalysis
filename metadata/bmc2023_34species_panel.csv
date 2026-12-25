@@ -1,0 +1,35 @@
+species,biosample_project,tissue,unigenes,n50_bp,busco_pct_complete_and_fragmented,conotoxins_identified
+C. abbreviatus,PRJNA658056,Venom duct,64205,469,45.5,253
+C. arenatus,PRJNA298293,Venom duct,19861,584,29.7,129
+C. aristophanes,PRJNA658056,Venom duct,73258,489,53.3,282
+C. bayani,PRJNA704767,Venom duct,135227,549,78.0,119
+C. betulinus,PRJNA290540,"Venom duct, Venom bulb",235341,677,95.4,65
+C. chaldaeus,PRJNA658056,Osphradium,123872,557,64.9,83
+C. coronatus,PRJNA298293,Venom duct,31974,511,41.5,206
+C. consors,PRJNA271554,"Venom duct, Venom bulb, Salivary glands, Proboscis, Osphradium, Nervous ganglions, Mantle tissue, Foot tissue",179498,1213,94.2,57
+C. ebraeus,PRJNA298293,Venom duct,46323,583,49.7,111
+C. episcopatus,PRJDB3896,"Venom duct, Radular sac, Salivary gland",71367,629,21.6,34
+C. ermineus,PRJNA433918,Venom duct,104136,1029,78.5,58
+C. gloriamaris,PRJNA385205; SRP021082,Venom gland,178627,512,69.3,89
+C. imperialis,PRJNA645157,Venom duct,116677,707,80.6,102
+C. judaeus,PRJNA658056,Venom duct,80425,324,46.5,124
+C. lenavati,PRJNA275458,Venom duct,203012,542,84.2,81
+C. litteratus,PRJNA586870,Venom duct,88210,428,58.0,145
+C. lividus,PRJNA298293,Venom duct,25887,575,38.9,105
+C. magus,PRJNA556342; PRJNA505200,"Venom duct, Venom gland",95345,917,77.4,135
+C. maioensis,PRJNA631880,Venom gland,100467,890,72.9,154
+C. marmoreus,PRJNA505200; PRJNA298293,"Venom gland, Venom duct",89231,818,78.4,188
+C. miliaris,PRJNA257931,Venom duct,123758,695,80.2,127
+C. mordeirae,PRJNA658056,Venom duct,83999,628,67.6,153
+C. purpurascens,PRJNA436049,"Liver, Proboscis, Foot, Eye",181074,1128,95.7,51
+C. quercinus,PRJNA298293,Venom duct,25760,617,36.1,73
+C. rattus,PRJNA298293,Venom duct,23807,616,40.7,94
+C. regonae,PRJNA658056,Venom duct,77176,587,62.4,178
+C. sp. f AW-2021,PRJNA658056,Venom duct,91192,290,34.2,123
+C. sponsalis,PRJNA298293,Venom duct,20062,582,27.6,159
+C. striatus,PRJNA505200,Venom gland,108738,854,86.4,107
+C. terebra,PRJNA505200,Venom gland,50768,622,49.4,81
+C. textile,PRJNA505200,Venom gland,66371,426,47.1,99
+C. tribblei,PRJNA275371; PRJNA273524,Venom duct,182538,776,87.9,61
+C. ventricosus,PRJNA678883,"Venom gland, Foot muscle",119838,1028,79.7,86
+C. virgo,PRJNA505200; PRJNA298293,"Venom gland, Venom duct",106353,892,87.3,199

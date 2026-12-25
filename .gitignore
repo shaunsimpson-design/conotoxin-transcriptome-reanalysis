@@ -1,0 +1,36 @@
+# Raw data and large intermediate files
+data/
+*.fastq*
+*.fq*
+*.fastq.gz
+*.fasta
+*.fa
+*.bam
+*.bai
+*.sam
+*.tar.gz
+
+# Assembly and annotation outputs
+assembly/
+annotations/
+*_Trinity.fasta
+*.gff
+*.gff3
+*.gtf
+
+# Snakemake
+.snakemake/
+logs/
+results/*.rds
+*.tsv.gz
+
+# Python / R
+__pycache__/
+*.pyc
+.Rhistory
+.RData
+.Rproj.user/
+.Rproj.user
+
+# macOS
+.DS_Store
