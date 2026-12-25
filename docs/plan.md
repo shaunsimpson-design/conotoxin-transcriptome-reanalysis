@@ -1,6 +1,6 @@
-# Conus inscriptus conotoxin reanalysis — parked notes (Dec 2026)
+# Conus inscriptus conotoxin reanalysis — analysis plan
 
-Status: idea parked until the arsenic sperm-methylation reanalysis is finished. Nothing here is time-sensitive.
+Status: repository created Dec 2026. Stage 0 (scope, data, reference tables) done; analysis not started.
 
 ## Why this is worth doing
 - Raju et al. 2026 (Mar Biotechnol 28:119, doi:10.1007/s10126-026-10675-6) report the first C. inscriptus
