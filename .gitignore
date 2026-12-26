@@ -10,6 +10,9 @@ data/
 *.sam
 *.tar.gz
 
+# small curated reference sets are versioned
+!reference/*.fasta
+
 # Assembly and annotation outputs
 assembly/
 annotations/
