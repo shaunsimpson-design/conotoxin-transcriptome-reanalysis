@@ -136,3 +136,40 @@ Panel (same metric): median 66.3%, range 21.6–95.7% — CISE3 and CISE1 above 
 Caveat: panel BUSCO was computed on their assembled transcript sets; ours is on raw Trinity transcripts
 (isoforms not collapsed), so duplication is expected to fall after clustering. CISE2 (SRR31304107) is the
 weakest library (smallest assembly, lowest completeness) — carry this caveat into cross-individual comparisons.
+
+## 7. Reference set for DIAMOND (ConoServer substitute)
+
+First pass used a UniProtKB text search, `(conotoxin OR conopeptide) AND taxonomy_id:6490`: 7,704 sequences
+(`reference/uniprot_conotoxin_conus.fasta`). **75% of the blastp hits were not conotoxins** — free-text search
+pulls in any entry that merely mentions conotoxin (protein disulfide-isomerase, peptidyl-prolyl isomerase,
+hyaluronidase, ferritin, lysozyme, Kazal protease inhibitor, conodipine, ribosomal proteins).
+
+Curated reference (`reference/uniprot_conotoxin_curated_conus.fasta`): keep entries whose protein name matches
+conotoxin/conopeptide/conkunitzin/contryphan/con-ikot/conomarphin/conopressin/contulakin/conantokin/conoporin/
+conophysin/superfamily, OR that are in the curated `family:conotoxin AND taxonomy_id:6490` set (4,304 entries).
+Result 7,391 of 7,704 kept, 313 housekeeping entries dropped.
+`family:conotoxin` alone is not sufficient: 4,304 entries, almost all SwissProt, misses the TrEMBL
+"Conotoxin superfamily ..." records; blastp against it alone gives 0–5 hits per individual.
+
+```
+diamond makedb --in reference/uniprot_conotoxin_curated_conus.fasta -d refdb/conotoxin_curated_conus --threads 8
+diamond blastp -q annot/<acc>_transdecoder/trinity_<acc>.Trinity.fasta.transdecoder.pep \
+  -d refdb/conotoxin_curated_conus -e 1e-5 --max-target-seqs 1 --threads 8 \
+  --outfmt 6 qseqid sseqid pident length qlen slen evalue bitscore stitle \
+  -o results/diamond/<acc>_vs_curated.tsv
+```
+
+## 8. DIAMOND blastp results — first look
+
+| individual | proteins predicted | hits (e<1e-5) | e<1e-10 |
+|---|---|---|---|
+| SRR31304106 (CISE3) | 19,070 | 35 | 33 |
+| SRR31304107 (CISE2) | 12,664 | 35 | 33 |
+| SRR31304108 (CISE1) | 19,362 | 35 | 34 |
+
+Top hit families: conkunitzin (6–9 per individual), "conotoxin-like unassigned superfamily",
+conotoxin (C. betulinus), conopressin/thyrostimulin. Trinity IDs are assembly-specific, so overlap across
+individuals must be judged on sequences: the 105 hit proteins (116 sequences incl. cross-sample ID collisions)
+collapse to **64 clusters at 90% identity, 57 at 70%** (CD-HIT).
+blastp alone only finds conserved families — conotoxin mature regions are hypervariable — so this is a floor;
+the HMM step and precursor-architecture filter have not been applied yet.

@@ -38,3 +38,6 @@ __pycache__/
 # macOS
 .DS_Store
 busco/
+
+annot/
+refdb/
