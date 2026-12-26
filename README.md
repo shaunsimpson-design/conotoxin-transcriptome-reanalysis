@@ -5,6 +5,36 @@ Reanalysis of the first venom-gland transcriptome of the vermivorous cone snail 
 with a comparison against the 34-species *Conus* transcriptome panel of
 **Zheng et al. (2023), *BMC Genomics* 24:604** ([doi:10.1186/s12864-023-09689-4](https://doi.org/10.1186/s12864-023-09689-4)).
 
+## Summary
+
+Five findings, from a fresh assembly of the three *C. inscriptus* venom-gland libraries (PRJNA1181646).
+
+**1. The assemblies are sound.** Each individual was subsampled to ~10M read pairs and assembled with Trinity 2.16.5:
+61,782–83,063 transcripts, N50 1,484–1,650 bp — above the top of the Zheng et al. panel's N50 range (290–1,213 bp).
+BUSCO (metazoa_odb10, complete+fragmented): 77.0% (CISE3), 73.8% (CISE1), 55.0% (CISE2); panel median 66.3%.
+
+**2. A homology-based annotation gives ~35 conotoxin precursors per individual, not thousands.** TransDecoder predicted
+12,664–19,362 proteins per individual. DIAMOND against a curated *Conus* conotoxin reference (7,391 sequences,
+e < 1e-5): **35 hits in each individual**. The 27-superfamily pHMM of Peng et al. 2016 adds nothing (0 / 3 / 2 hits,
+all already DIAMOND hits). The least assumption-laden number is transcript-level tblastn: 103 / 89 / 116 transcripts,
+**162 distinct across all three at 90% identity**.
+
+**3. The published 6,066 is the size of a short-cysteine-rich-ORF class, not a homology-filtered set.**
+6,066 / 75,366 CDS = 8.0%. In our predicted proteomes, proteins ≤150 aa with ≥4 cysteines are 7.2%, 8.1% and 7.8% —
+the same fraction, ~40× larger than the homology-supported precursor count.
+
+**4. The pipeline recovers peptides actually found in the venom.** Rajesh et al. (2021) sequenced 11 novel venom
+peptides (8 distinct after PTM normalization). **5 of 8 have a ≥93% identical precursor in the assemblies — 3 of them
+exact** (In1746/1762, In1878, In1907/1891; E ≤ 5e-5). The pipeline is not blind to *C. inscriptus* conotoxins; the
+discrepancy with 6,066 is a difference of definition, not of detection.
+
+**5. Caveats.** Libraries are 10M-pair subsamples (~12–25% of the published depth per individual); Trinity's in-silico
+read normalisation was left on; TransDecoder keeps one ORF per transcript; ConoServer is offline, so the reference is a
+curated UniProtKB substitute (7,391 sequences) plus the original Peng et al. 2016 pHMMs. CISE2 (SRR31304107) is the
+weakest library (lowest BUSCO, smallest assembly).
+
+---
+
 ## The question
 
 Raju et al. report 6,066 putative conotoxin genes from a single pooled venom-gland transcriptome
@@ -34,7 +64,7 @@ No assembled transcriptome was deposited with Raju et al. — the assembly has t
 - [x] Stage 1b — Trinity assembly + BUSCO for SRR31304108 (C+F 73.8%; see `docs/methods-log.md`)
 - [x] Stage 1c — Trinity assembly + BUSCO for SRR31304106 and SRR31304107 (C+F 77.0% and 55.0%)
 - [x] Stage 2 — annotation stack (curated UniProt reference + Peng 2016 pHMM) and filter funnel (`docs/results-stage2.md`)
-- [ ] Stage 3 — OrthoFinder on a scoped panel (8–10 species)
+- [ ] Stage 3 — OrthoFinder on a scoped panel (8–10 species) — not started (optional: the MS check in Stage 4 already validates the pipeline)
 - [x] Stage 4 — match the 11 MS-sequenced peptides against the precursor set (`docs/results-stage4.md`)
 
 ## Repository layout
@@ -43,14 +73,24 @@ No assembled transcriptome was deposited with Raju et al. — the assembly has t
 README.md
 docs/plan.md                        analysis plan, pipeline details, known blockers
 docs/methods-log.md                 commands, versions, parameters and tool workarounds used
+docs/results-stage2.md              conotoxin funnel: DIAMOND / pHMM / tblastn counts vs the 6,066 claim
+docs/results-stage4.md              MS-sequenced venom peptides matched to precursors in the assemblies
 metadata/bmc2023_34species_panel.csv  Zheng et al. 2023 panel: BioProject, tissue, unigenes, N50, BUSCO, conotoxins
 metadata/samples_inscriptus.csv     the three SRA runs and per-run read counts
+reference/uniprot_conotoxin_curated_conus.fasta  curated Conus conotoxin reference (7,391 seqs, ConoServer substitute)
+reference/peng2016_phmm/            the 27 superfamily pHMMs of Peng et al. 2016
+reference/rajesh2021_ms_peptides.csv  venom peptides from Rajesh et al. 2021, PTM-normalized
 ```
 
 ## Known caveats
 
-- **ConoServer is down** (checked Dec 2026). The 2023 annotation stack cannot be reproduced verbatim; a substitute
-  reference set (UniProtKB, NCBI) will be documented and the substitution stated.
+- **ConoServer is down** (checked Dec 2026). The 2023 annotation stack cannot be reproduced verbatim; the reference is
+  a curated UniProtKB substitute (7,391 sequences; `reference/uniprot_conotoxin_curated_conus.fasta`) plus the
+  original Peng et al. 2016 pHMMs, and that substitution is stated in `docs/methods-log.md` §7.
+- **Read depth**: our per-individual libraries are 10M-pair subsamples of the 89.8M pairs; full-depth assemblies
+  could add rare precursors, but not a 40-fold change.
+- **Raju et al. supplementary tables could not be downloaded** (Springer CDN returns 503; no mirrors). The per-gene
+  comparison of their 6,066 list against this reference remains outstanding.
 - **Tissue confound in the panel**: several species have non-venom or multi-tissue libraries. Comparisons are reported
   with and without those species.
 - **Read depth does not explain the panel spread** (conotoxin count vs BUSCO r = −0.19, vs unigenes r = −0.39), so a
