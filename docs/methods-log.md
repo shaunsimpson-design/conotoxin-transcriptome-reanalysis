@@ -196,3 +196,70 @@ Cysteine-rich short-ORF fraction in SRR31304108: 1,512 of 19,362 predicted prote
 Raju et al. supplementary tables (MOESM1–8 xlsx, MOESM9 docx, MOESM10 46 MB fasta) could not be downloaded:
 Springer Nature returns HTTP 503 "Backend is unhealthy" from its CDN; no Wayback or ResearchGate copy.
 Retry later if the per-gene comparison is wanted.
+
+### Zheng et al. 2023 supplementary files (retrieved 26 Dec, via PMC)
+
+Springer's CDN was also down for the BMC Genomics article, but the paper is open access and PMC mirrors its
+supplementary files. PMC gates `/bin/` downloads behind a proof-of-work page (sha256(challenge + nonce) must
+start with `0000`; the answer goes back in the cookie `cloudpmc-viewer-pow=<challenge>,<nonce>`); with that
+cookie, all nine files download from `https://pmc.ncbi.nlm.nih.gov/articles/instance/10561478/bin/12864_2023_9689_MOESM*`.
+Content: Table S1 (panel metadata, matches `metadata/bmc2023_34species_panel.csv`), Tables S2–S6 (repeat
+elements, transposon/synteny context), File S1–S3 (protein, CDS and annotated conotoxin predictions from the
+*C. betulinus* genome only). **There is no per-species conotoxin sequence list for the 34 transcriptomes**, so
+the comparison with Zheng et al. continues to rest on their Table 2 counts (e.g. *C. virgo* 199).
+
+## 10. Stage 3 — positive control: the same pipeline on a Zheng et al. 2023 panel species (*C. virgo*)
+
+Purpose: decide whether the ~35 homology-supported precursors in *C. inscriptus* is a property of the pipeline
+or of the species/reference set, by running the identical pipeline on a species where Zheng et al. report a
+large count.
+
+Choice: ***C. virgo*** — Zheng et al. Table 2: **199 conotoxins**; BUSCO 87.3% (2nd highest in the panel);
+their sources are PRJNA505200 (venom gland) + PRJNA298293 (venom duct). This control uses the deep venom-gland
+library **SRR8195631** only (32,074,455 pairs, 6.48 Gbp), subsampled to ~10M pairs — the same single-library
+design as the three *C. inscriptus* individuals. The smaller venom-duct run SRR2608262 (9.95M pairs) is not
+included; the panel's 199 therefore corresponds to a slightly larger read pool (42M vs 10M pairs).
+
+### Reads — ENA throttling and a missing mate
+
+EBI's HTTPS endpoint throttles each TCP connection to ~0.5 MB/s, so a 2.5 GB file takes hours with plain curl.
+`scripts/fetch_ena_parallel.py` fetches 16 MB ranges over 12 connections (resuming inside a range when a
+connection drops) — ~3 MB/s aggregate. Mate 1 (`SRR8195631_1.fastq.gz`, 2,448,775,526 B) came from ENA and
+passed its MD5 (`f671096572b7305e172c874c00460acf`).
+
+**Mate 2 was unavailable from ENA on 26 Dec 2026**: the FTP index listed `SRR8195631_2.fastq.gz/` as an empty
+directory, and range requests returned HTTP 416. Fallback: the NCBI SRA copy of the run on the AWS Open Data
+bucket (`s3sra:` mode of the same script: `https://sra-pub-run-odp.s3.amazonaws.com/sra/SRR8195631/SRR8195631`,
+3,898,619,568 B), converted with SRA Toolkit 3.4.1:
+
+```
+fasterq-dump data/panel/SRR8195631/sra/SRR8195631.sra --split-3 --threads 8 \
+  --temp data/panel/SRR8195631/tmp --outdir data/panel/SRR8195631/fq
+```
+
+32,074,455 spots → 64,148,910 reads, matching the ENA `read_count`. Raw FASTQs (23 GB) deleted after trimming.
+
+### Trimming — fastp 1.4.0, same flags as §3
+
+```
+fastp -i data/panel/SRR8195631/fq/SRR8195631_1.fastq -I data/panel/SRR8195631/fq/SRR8195631_2.fastq \
+      -o data/panel/SRR8195631/trimmed/SRR8195631_1.trim.fastq.gz \
+      -O data/panel/SRR8195631/trimmed/SRR8195631_2.trim.fastq.gz \
+      --detect_adapter_for_pe --qualified_quality_phred 20 --length_required 36 --thread 8 \
+      --html data/panel/SRR8195631/qc/SRR8195631.fastp.html \
+      --json data/panel/SRR8195631/qc/SRR8195631.fastp.json
+```
+
+32,074,455 → **30,467,307 pairs kept (95.0%)**. Reads are 101 nt before trimming (avg 100.8 after; the
+*C. inscriptus* libraries were 159 nt), insert peak 145 bp, duplication 36.2%, TruSeq read-2 adapter
+auto-detected.
+
+### Subsampling — seqkit, seed 23
+
+```
+seqkit sample -s 23 -p 0.3282 -j 8 data/panel/SRR8195631/trimmed/SRR8195631_1.trim.fastq.gz \
+  -o data/panel/SRR8195631/trimmed/sub/SRR8195631_1.sub.fastq.gz
+# same for mate 2
+```
+
+p = 10,000,000 / 30,467,307 → **9,998,338 pairs**.
