@@ -91,16 +91,16 @@ conda activate trinity
 export PATH="$HOME/.local/bin/trinity-perl-shim:$PATH"   # each new session
 ```
 
-### Assembly stats — SRR31304108 (CISE1), ~3 h wall
+### Assembly stats (10M pairs per individual; ~3 h wall each)
 
-| metric | value |
-|---|---|
-| transcripts | 83,063 |
-| Trinity genes (components) | 64,386 |
-| total length | 75,275,179 bp |
-| N50 | 1,578 bp |
-| mean / max | 906 bp / 24,899 bp |
-| GC | 43.19% |
+| metric | SRR31304106 (CISE3) | SRR31304107 (CISE2) | SRR31304108 (CISE1) |
+|---|---|---|---|
+| transcripts | 78,756 | 61,782 | 83,063 |
+| Trinity genes (components) | 60,392 | 47,110 | 64,386 |
+| total length (bp) | 74,173,223 | 55,608,054 | 75,275,179 |
+| N50 (bp) | 1,650 | 1,484 | 1,578 |
+| mean / max (bp) | 942 / 21,257 | 900 / 13,603 | 906 / 24,899 |
+| GC | 43.23% | 42.27% | 43.19% |
 
 Panel reference (Zheng et al. 2023, 34 species, unigenes after Corset): 19,861–235,341 unigenes;
 N50 290–1,213 bp.
@@ -124,7 +124,15 @@ busco -i assembly/trinity_SRR31304108.Trinity.fasta \
       --download_path busco/lineages --offline -c 8 -f
 ```
 
-Result, SRR31304108 (13 min, 8 threads): **C:59.3% [S:45.2%, D:14.2%], F:14.5%, M:26.2%, n:954**.
-Complete+fragmented = 73.8%; the panel's BUSCO column (same metric) has median 66.3%, range 21.6–95.7%,
-14/34 species at or above 73.8%. Caveat: panel BUSCO was computed on their assembled transcript sets; ours is
-on raw Trinity transcripts (isoforms not collapsed), so the 14.2% duplication is expected to fall after clustering.
+Results (metazoa_odb10, n=954; C+F is the metric the panel reports):
+
+| individual | C | S | D | F | M | C+F |
+|---|---|---|---|---|---|---|
+| SRR31304106 (CISE3) | 64.6% | 46.3% | 18.2% | 12.4% | 23.1% | 77.0% |
+| SRR31304107 (CISE2) | 44.4% | 33.6% | 10.8% | 10.6% | 45.0% | 55.0% |
+| SRR31304108 (CISE1) | 59.3% | 45.2% | 14.2% | 14.5% | 26.2% | 73.8% |
+
+Panel (same metric): median 66.3%, range 21.6–95.7% — CISE3 and CISE1 above median, CISE2 below.
+Caveat: panel BUSCO was computed on their assembled transcript sets; ours is on raw Trinity transcripts
+(isoforms not collapsed), so duplication is expected to fall after clustering. CISE2 (SRR31304107) is the
+weakest library (smallest assembly, lowest completeness) — carry this caveat into cross-individual comparisons.
