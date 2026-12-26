@@ -35,7 +35,7 @@ No assembled transcriptome was deposited with Raju et al. — the assembly has t
 - [x] Stage 1c — Trinity assembly + BUSCO for SRR31304106 and SRR31304107 (C+F 77.0% and 55.0%)
 - [x] Stage 2 — annotation stack (curated UniProt reference + Peng 2016 pHMM) and filter funnel (`docs/results-stage2.md`)
 - [ ] Stage 3 — OrthoFinder on a scoped panel (8–10 species)
-- [ ] Stage 4 — match the 11 MS-sequenced peptides against the precursor set
+- [x] Stage 4 — match the 11 MS-sequenced peptides against the precursor set (`docs/results-stage4.md`)
 
 ## Repository layout
 
