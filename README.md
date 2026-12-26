@@ -30,7 +30,9 @@ No assembled transcriptome was deposited with Raju et al. — the assembly has t
 ## Status
 
 - [x] Stage 0 — reference tables, candidate panel, analysis plan (`docs/plan.md`)
-- [ ] Stage 1 — download, trim, per-individual assembly, BUSCO
+- [x] Stage 1a — download, trim (fastp), subsample to ~10M pairs per individual
+- [x] Stage 1b — Trinity assembly + BUSCO for SRR31304108 (C+F 73.8%; see `docs/methods-log.md`)
+- [ ] Stage 1c — Trinity assembly + BUSCO for SRR31304106 and SRR31304107
 - [ ] Stage 2 — annotation stack (ConoServer substitute + HMM) and filter funnel
 - [ ] Stage 3 — OrthoFinder on a scoped panel (8–10 species)
 - [ ] Stage 4 — match the 11 MS-sequenced peptides against the precursor set
@@ -40,6 +42,7 @@ No assembled transcriptome was deposited with Raju et al. — the assembly has t
 ```
 README.md
 docs/plan.md                        analysis plan, pipeline details, known blockers
+docs/methods-log.md                 commands, versions, parameters and tool workarounds used
 metadata/bmc2023_34species_panel.csv  Zheng et al. 2023 panel: BioProject, tissue, unigenes, N50, BUSCO, conotoxins
 metadata/samples_inscriptus.csv     the three SRA runs and per-run read counts
 ```
