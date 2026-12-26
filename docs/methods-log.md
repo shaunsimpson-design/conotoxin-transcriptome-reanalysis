@@ -173,3 +173,26 @@ individuals must be judged on sequences: the 105 hit proteins (116 sequences inc
 collapse to **64 clusters at 90% identity, 57 at 70%** (CD-HIT).
 blastp alone only finds conserved families — conotoxin mature regions are hypervariable — so this is a floor;
 the HMM step and precursor-architecture filter have not been applied yet.
+
+## 9. Profile HMM (Peng et al. 2016) and transcript-level sensitivity
+
+The 27 superfamily pHMMs used by Zheng et al. 2023 are Peng et al. 2016 Additional file 3
+(GigaScience, PMC4832519). Retrieved via Europe PMC's `supplementaryFiles` endpoint (the PMC `bin/` URL serves an
+HTML interstitial). Saved as `reference/peng2016_phmm/*.hmm` (A, B1–B3, C, D, E, F, G, H, I1–I3, J, K, L, M, N,
+O1–O3, P, S, T, V, Y, one) and concatenated as `reference/peng2016_phmm_all.hmm`.
+
+Sanity check: `hmmsearch -E 1e-5 --domE 1e-5` against the curated reference hits 6,100 of 7,391 entries — the
+models work. Against SRR31304108 TransDecoder proteins: **2 hits at E<1e-5** (O1, score 43.8; M, score 37.4;
+both are also DIAMOND hits), 10 hits at E≤10.
+
+Transcript-level sensitivity (bypasses TransDecoder's one-ORF-per-transcript limit):
+`tblastn` of the 7,391 curated reference proteins against the 83,063 Trinity transcripts (e<1e-5) →
+**116 distinct transcripts** (23 overlap the 35 DIAMOND protein-level hits).
+
+Cysteine-rich short-ORF fraction in SRR31304108: 1,512 of 19,362 predicted proteins are ≤150 aa with ≥4 Cys
+(7.8%); Raju et al.'s 6,066 conotoxin genes / 75,366 CDS = 8.0%. Their count is about the size of the whole
+"short cysteine-rich ORF" class, not a homology-defined set.
+
+Raju et al. supplementary tables (MOESM1–8 xlsx, MOESM9 docx, MOESM10 46 MB fasta) could not be downloaded:
+Springer Nature returns HTTP 503 "Backend is unhealthy" from its CDN; no Wayback or ResearchGate copy.
+Retry later if the per-gene comparison is wanted.
