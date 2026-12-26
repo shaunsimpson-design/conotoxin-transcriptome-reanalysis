@@ -1,0 +1,13 @@
+#                                                               --- full sequence ---- --- best 1 domain ---- --- domain number estimation ----
+# target name        accession  query name           accession    E-value  score  bias   E-value  score  bias   exp reg clu  ov env dom rep inc description of target
+#------------------- ---------- -------------------- ---------- --------- ------ ----- --------- ------ -----   --- --- --- --- --- --- --- --- ---------------------
+#
+# Program:         hmmsearch
+# Version:         3.4 (Aug 2023)
+# Pipeline mode:   SEARCH
+# Query file:      reference/peng2016_phmm_all.hmm
+# Target file:     annot/SRR31304106_transdecoder/trinity_SRR31304106.Trinity.fasta.transdecoder.pep
+# Option settings: hmmsearch --tblout results/hmm/SRR31304106_vs_peng2016_phmm.tbl -E 1e-5 --domE 1e-5 --cpu 8 reference/peng2016_phmm_all.hmm annot/SRR31304106_transdecoder/trinity_SRR31304106.Trinity.fasta.transdecoder.pep 
+# Current dir:     /Users/shaunsimpson/Claude/Projects/Biochemistry/conotoxin-transcriptome-reanalysis
+# Date:            Sat Dec 26 13:48:54 2026
+# [ok]
