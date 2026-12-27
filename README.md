@@ -42,6 +42,30 @@ weakest library (lowest BUSCO, smallest assembly).
 
 ---
 
+## Figures
+
+![Figure 1 — the same transcriptome, counted five ways](figures/fig1_definition_ladder.png)
+
+**Figure 1 — the same transcriptome, counted five ways.** Each row is a definition of "conotoxin"; the grey band is
+Zheng et al. 2023's 34-species range (34–282, median 109). *C. inscriptus* points are the median and range of the
+three libraries; *C. virgo* is the Stage 3 positive control. (SVG: `figures/fig1_definition_ladder.svg`.)
+
+![Figure 2 — C. inscriptus against the 34-species panel](figures/fig2_panel_rank.png)
+
+**Figure 2 — *C. inscriptus* against the 34-species panel.** Zheng et al. 2023 Table 2 counts, with *C. virgo* (the
+positive control) highlighted; the bottom two rows add *C. inscriptus* at the two definitions. (SVG:
+`figures/fig2_panel_rank.svg`.)
+
+![Figure 3 — positive control](figures/fig3_positive_control.png)
+
+**Figure 3 — positive control: the same pipeline, published vs reproduced.** Dumbbell = transcript-level tblastn
+result (the definition that matches Zheng et al. for *C. virgo*) to the published count. (SVG:
+`figures/fig3_positive_control.svg`.)
+
+All three are built from the tracked result files by `python3 scripts/make_figures.py`.
+
+---
+
 ## The question
 
 Raju et al. report 6,066 putative conotoxin genes from a single pooled venom-gland transcriptome
@@ -85,6 +109,8 @@ docs/results-stage4.md              MS-sequenced venom peptides matched to precu
 docs/results-stage3.md              positive control: identical pipeline on C. virgo (196 transcripts vs 199 published)
 docs/supplementary-request-email.md draft request to the corresponding author for the Raju et al. tables
 scripts/fetch_ena_parallel.py       parallel ranged ENA downloader (+ NCBI SRA fallback)
+scripts/make_figures.py             builds Figures 1–3 from the tracked results
+figures/                            Figures 1–3 as SVG + PNG
 metadata/bmc2023_34species_panel.csv  Zheng et al. 2023 panel: BioProject, tissue, unigenes, N50, BUSCO, conotoxins
 metadata/samples_inscriptus.csv     the three SRA runs and per-run read counts
 reference/uniprot_conotoxin_curated_conus.fasta  curated Conus conotoxin reference (7,391 seqs, ConoServer substitute)
