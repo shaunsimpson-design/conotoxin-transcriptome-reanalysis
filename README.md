@@ -105,6 +105,9 @@ reference/rajesh2021_ms_peptides.csv  venom peptides from Rajesh et al. 2021, PT
   per-gene comparison of their 6,066 list against this reference remains outstanding.
 - **Tissue confound in the panel**: several species have non-venom or multi-tissue libraries. Comparisons are reported
   with and without those species.
+- **The Stage 3 positive control is one species, one library**: *C. virgo* SRR8195631, 10M pairs, BUSCO 60.0%
+  (Zheng et al. pooled two libraries, 87.3%). The check is a magnitude match (196 vs 199), not a replication of
+  their procedure; caveats in `docs/results-stage3.md`.
 - **Read depth does not explain the panel spread** (conotoxin count vs BUSCO r = −0.19, vs unigenes r = −0.39), so a
   high *C. inscriptus* count must be traced to a specific filter step rather than attributed to sequencing depth.
 - **PTM notation in the 2021 MS table** uses `O` (hydroxyproline), `Z` (pyroglutamate) and `-NH2` (amidation);
