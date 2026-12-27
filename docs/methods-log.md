@@ -263,3 +263,91 @@ seqkit sample -s 23 -p 0.3282 -j 8 data/panel/SRR8195631/trimmed/SRR8195631_1.tr
 ```
 
 p = 10,000,000 / 30,467,307 → **9,998,338 pairs**.
+
+### Assembly — Trinity 2.16.5, same flags as §5
+
+```
+conda activate trinity
+export PATH="$HOME/.local/bin/trinity-perl-shim:$PATH"   # AFTER activate — see below
+Trinity --seqType fq --left data/panel/SRR8195631/trimmed/sub/SRR8195631_1.sub.fastq.gz \
+        --right data/panel/SRR8195631/trimmed/sub/SRR8195631_2.sub.fastq.gz \
+        --CPU 8 --max_memory 18G --min_kmer_cov 2 --min_glue 3 --full_cleanup \
+        --output assembly/trinity_SRR8195631 > logs/trinity_SRR8195631.log 2>&1
+```
+
+Gotcha: the shim must go on `PATH` **after** `conda activate`. Activating prepends the env's bin, so a shim
+prepended before activation loses and the env's perl (5.32.1, the one that segfaults on `use DB_File`)
+runs — the first attempt died in in-silico read normalisation (log kept as
+`logs/trinity_SRR8195631.failed_shim_order.log`).
+
+Started 14:48:32, finished 16:37:36 — **1 h 49 min** (Phase 2: 39,485 partition jobs; the earlier inscriptus
+runs took 2 h 20 – 3 h). Intermediates ~8 GB, removed by `--full_cleanup`.
+
+```
+seqkit stats -a -T assembly/trinity_SRR8195631.Trinity.fasta
+```
+
+| metric | value |
+|---|---|
+| transcripts | 46,271 |
+| total length | 28,253,138 bp |
+| mean / max length | 611 / 16,619 bp |
+| N50 | 855 bp |
+| gene_trans_map lines | 46,271 |
+
+### BUSCO 6.1.0 — same command as §6
+
+```
+conda activate busco
+busco -i assembly/trinity_SRR8195631.Trinity.fasta -m transcriptome -l metazoa_odb10 \
+      -o busco_SRR8195631 --out_path busco --download_path busco/lineages --offline -c 8 -f
+```
+
+C 43.5% [S 38.3%, D 5.2%], F 16.5%, M 40.0% → **C+F 60.0%** (took 6 min).
+
+### TransDecoder v7.0.0 wrapper (−m 50, one best ORF per transcript)
+
+```
+conda activate annot
+TransDecoder -t assembly/trinity_SRR8195631.Trinity.fasta -m 50 -O annot/SRR8195631_transdecoder
+```
+
+**11,917 proteins** (`annot/SRR8195631_transdecoder/trinity_SRR8195631.Trinity.fasta.transdecoder.pep`).
+
+### DIAMOND / pHMM / tblastn / blastx — same commands as §7–§9
+
+```
+diamond blastp -q annot/SRR8195631_transdecoder/trinity_SRR8195631.Trinity.fasta.transdecoder.pep \
+  -d refdb/conotoxin_curated_conus -e 1e-5 --max-target-seqs 1 --threads 8 \
+  --outfmt 6 qseqid sseqid pident length qlen slen evalue bitscore stitle \
+  -o results/diamond/SRR8195631_vs_curated.tsv
+hmmsearch --tblout results/hmm/SRR8195631_vs_peng2016_phmm.tbl -E 1e-5 --domE 1e-5 --cpu 8 \
+  reference/peng2016_phmm_all.hmm annot/SRR8195631_transdecoder/*.pep > /dev/null
+makeblastdb -in assembly/trinity_SRR8195631.Trinity.fasta -dbtype nucl -out /tmp/SRR8195631_nt
+tblastn -query reference/uniprot_conotoxin_curated_conus.fasta -db /tmp/SRR8195631_nt \
+  -evalue 1e-5 -max_target_seqs 1 -num_threads 8 -outfmt 6 \
+  -out results/tblastn/SRR8195631_vs_curated.tsv
+diamond blastx -q assembly/trinity_SRR8195631.Trinity.fasta -d refdb/conotoxin_curated_conus \
+  -e 1e-5 -k 10 --threads 8 --outfmt 6 qseqid sseqid pident length evalue bitscore \
+  -o results/diamond/SRR8195631_vs_curated_blastx.tsv
+```
+
+| step | result |
+|---|---|
+| DIAMOND blastp e<1e-5 | **53** hits (52 at e<1e-10) — 34 clusters at 90% nt identity |
+| Peng 2016 pHMM | 6 hits (B1, O1 ×4, O2) — all 6 already DIAMOND hits; union still 53 |
+| tblastn, transcript level | 6,415 HSPs, **196** distinct transcripts, 25 of them overlap the DIAMOND transcripts |
+| tblastn set, CD-HIT-EST | **149** at 90% nt identity, **191** at 99% |
+| DIAMOND blastx of transcripts (−k 10) | 447 distinct transcripts → **288** at 90% nt identity |
+| ≤150 aa and ≥4 Cys (of 11,917 proteins) | 993 (**8.3%**) |
+
+The dedup recipe was checked against the Stage 2 numbers: extracting the 308 tblastn-hit transcripts of
+SRR31304106/107/108 (IDs prefixed per assembly — Trinity IDs collide across individuals) and running
+`cd-hit-est -c 0.9 -n 8` reproduces the published **162** clusters at 90% nt identity. blastx transcripts for
+the three *C. inscriptus* assemblies: 407 / 363 / 419 → 606 clusters at 90% pooled.
+
+### Result
+
+See `docs/results-stage3.md`. In short: the identical pipeline returns **196 distinct transcripts** for
+*C. virgo* against Zheng et al.'s **199** (and 53 at the strict protein-level definition) — the definition,
+not the pipeline, sets the number.

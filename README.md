@@ -7,7 +7,7 @@ with a comparison against the 34-species *Conus* transcriptome panel of
 
 ## Summary
 
-Five findings, from a fresh assembly of the three *C. inscriptus* venom-gland libraries (PRJNA1181646).
+Six findings, from a fresh assembly of the three *C. inscriptus* venom-gland libraries (PRJNA1181646).
 
 **1. The assemblies are sound.** Each individual was subsampled to ~10M read pairs and assembled with Trinity 2.16.5:
 61,782–83,063 transcripts, N50 1,484–1,650 bp — above the top of the Zheng et al. panel's N50 range (290–1,213 bp).
@@ -28,7 +28,14 @@ peptides (8 distinct after PTM normalization). **5 of 8 have a ≥93% identical 
 exact** (In1746/1762, In1878, In1907/1891; E ≤ 5e-5). The pipeline is not blind to *C. inscriptus* conotoxins; the
 discrepancy with 6,066 is a difference of definition, not of detection.
 
-**5. Caveats.** Libraries are 10M-pair subsamples (~12–25% of the published depth per individual); Trinity's in-silico
+**5. Positive control — the same pipeline reproduces a panel count on another species.** Run identically on
+*C. virgo* (SRR8195631, 10M pairs — Zheng et al. report **199** conotoxins, BUSCO 87.3%), the pipeline returns
+**196 distinct transcripts** at the transcript level (149 at 90% nt identity) — 1.5% from the published number —
+and 53 at the strict single-ORF protein level. *C. inscriptus* at the transcript level is 103 / 89 / 116 per
+individual (162 pooled at 90% nt identity) — the panel median is 109 (range 34–282). The ~35 is the strictest
+definition in the stack, not a limit on what the pipeline can see (`docs/results-stage3.md`).
+
+**6. Caveats.** Libraries are 10M-pair subsamples (~12–25% of the published depth per individual); Trinity's in-silico
 read normalisation was left on; TransDecoder keeps one ORF per transcript; ConoServer is offline, so the reference is a
 curated UniProtKB substitute (7,391 sequences) plus the original Peng et al. 2016 pHMMs. CISE2 (SRR31304107) is the
 weakest library (lowest BUSCO, smallest assembly).
@@ -64,7 +71,7 @@ No assembled transcriptome was deposited with Raju et al. — the assembly has t
 - [x] Stage 1b — Trinity assembly + BUSCO for SRR31304108 (C+F 73.8%; see `docs/methods-log.md`)
 - [x] Stage 1c — Trinity assembly + BUSCO for SRR31304106 and SRR31304107 (C+F 77.0% and 55.0%)
 - [x] Stage 2 — annotation stack (curated UniProt reference + Peng 2016 pHMM) and filter funnel (`docs/results-stage2.md`)
-- [ ] Stage 3 — OrthoFinder on a scoped panel (8–10 species) — not started (optional: the MS check in Stage 4 already validates the pipeline)
+- [x] Stage 3 — positive control: the same pipeline on a Zheng et al. 2023 panel species (*C. virgo*): 196 distinct transcripts vs 199 published (`docs/results-stage3.md`). OrthoFinder across a species panel was not run
 - [x] Stage 4 — match the 11 MS-sequenced peptides against the precursor set (`docs/results-stage4.md`)
 
 ## Repository layout
@@ -75,6 +82,9 @@ docs/plan.md                        analysis plan, pipeline details, known block
 docs/methods-log.md                 commands, versions, parameters and tool workarounds used
 docs/results-stage2.md              conotoxin funnel: DIAMOND / pHMM / tblastn counts vs the 6,066 claim
 docs/results-stage4.md              MS-sequenced venom peptides matched to precursors in the assemblies
+docs/results-stage3.md              positive control: identical pipeline on C. virgo (196 transcripts vs 199 published)
+docs/supplementary-request-email.md draft request to the corresponding author for the Raju et al. tables
+scripts/fetch_ena_parallel.py       parallel ranged ENA downloader (+ NCBI SRA fallback)
 metadata/bmc2023_34species_panel.csv  Zheng et al. 2023 panel: BioProject, tissue, unigenes, N50, BUSCO, conotoxins
 metadata/samples_inscriptus.csv     the three SRA runs and per-run read counts
 reference/uniprot_conotoxin_curated_conus.fasta  curated Conus conotoxin reference (7,391 seqs, ConoServer substitute)
@@ -89,8 +99,10 @@ reference/rajesh2021_ms_peptides.csv  venom peptides from Rajesh et al. 2021, PT
   original Peng et al. 2016 pHMMs, and that substitution is stated in `docs/methods-log.md` §7.
 - **Read depth**: our per-individual libraries are 10M-pair subsamples of the 89.8M pairs; full-depth assemblies
   could add rare precursors, but not a 40-fold change.
-- **Raju et al. supplementary tables could not be downloaded** (Springer CDN returns 503; no mirrors). The per-gene
-  comparison of their 6,066 list against this reference remains outstanding.
+- **Raju et al. supplementary tables could not be downloaded** — Springer Nature's CDN returns HTTP 503 for its
+  whole domain (re-checked 26 Dec 2026), the paper is not open access and has no PMC copy. A background probe
+  keeps retrying; a draft request to the corresponding author is in `docs/supplementary-request-email.md`. The
+  per-gene comparison of their 6,066 list against this reference remains outstanding.
 - **Tissue confound in the panel**: several species have non-venom or multi-tissue libraries. Comparisons are reported
   with and without those species.
 - **Read depth does not explain the panel spread** (conotoxin count vs BUSCO r = −0.19, vs unigenes r = −0.39), so a

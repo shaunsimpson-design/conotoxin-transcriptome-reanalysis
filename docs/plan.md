@@ -1,6 +1,9 @@
 # Conus inscriptus conotoxin reanalysis — analysis plan
 
-Status: repository created Dec 2026. Stage 0 (scope, data, reference tables) done; analysis not started.
+Status: repository created Dec 2026. Stages 0–4 done — see `README.md` for the status list and summary of findings,
+`docs/results-stage2.md` (annotation funnel), `docs/results-stage3.md` (positive control on *C. virgo*) and
+`docs/results-stage4.md` (MS peptide match). Outstanding: Raju et al. 2026 supplementary tables (Springer CDN
+returning 503; draft request in `docs/supplementary-request-email.md`).
 
 ## Why this is worth doing
 - Raju et al. 2026 (Mar Biotechnol 28:119, doi:10.1007/s10126-026-10675-6) report the first C. inscriptus
